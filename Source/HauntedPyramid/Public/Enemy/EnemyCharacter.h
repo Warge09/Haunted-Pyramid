@@ -17,9 +17,6 @@ public:
 	// Sets default values for this character's properties
 	AEnemyCharacter();
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI Component")
-	TObjectPtr<AEnemyAIController> EnemyAIController;
-
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

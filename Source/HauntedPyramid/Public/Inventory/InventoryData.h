@@ -36,10 +36,7 @@ struct FInventoryItem
 	FString ItemDate;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory Item")
-	UTexture2D* ItemIcon;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory Item")
-	EItemType ItemType;
+	TSoftObjectPtr<UTexture2D> ItemIcon;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory Item")
 	TSoftClassPtr<UUseItemBase> ItemClass;

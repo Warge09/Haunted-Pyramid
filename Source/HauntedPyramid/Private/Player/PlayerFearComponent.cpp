@@ -48,16 +48,19 @@ void UPlayerFearComponent::CurrentFearLevel(float& OutFearLevel) const
 	OutFearLevel = FearLevel;
 }
 
-void UPlayerFearComponent::IncreaseFear(float Amount)
+float UPlayerFearComponent::IncreaseFear(float Amount)
 {
 	FearLevel += Amount;
 
+	return FearLevel;
 
 }
 
-void UPlayerFearComponent::DecreaseFear(float Amount)
+float UPlayerFearComponent::DecreaseFear(float Amount)
 {
 	FearLevel -= Amount;
+
+	return FearLevel;
 }
 
 void UPlayerFearComponent::SetWidgetFearLevel(float NewFearLevel)

@@ -51,7 +51,7 @@ public:
 	void CanSenseActor(AActor* Actor, EEnemyAISense Sense, bool bCanSense, FAIStimulus Stimulus);
 	void HandleSenseSight(AActor* Actor);
 	void HandleSenseHearing(FVector NoiseLocation);
-	void GetCurrentState(EEnemyAIState& CurrentState);
+	EEnemyAIState GetCurrentState();
 
 	EEnemyAIState AIstate;
 
@@ -79,11 +79,11 @@ private:
 	TObjectPtr<UAISenseConfig_Hearing> HearingConfig;
 
 
-	void OnTargetPerceptionUpdated(TArray<AActor*> Actor, FAIStimulus Stimulus);
+	void OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus);
 	virtual void OnPossess(APawn* InPawn) override;
 	virtual void OnUnPossess() override;
 
-	bool bCanSense;
+	bool bCanSensePlayer;
 
 	FName TargetActorKey = "AttackTarget";
 	FName StateKeyName = "State";

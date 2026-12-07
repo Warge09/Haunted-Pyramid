@@ -91,6 +91,22 @@ void APlayerCharacter::Move(const FInputActionValue& Value)
 	}
 }
 
+void APlayerCharacter::Crouch(const FInputActionValue& Value)
+{
+	if (bIsCrouching) return;
+
+	bIsCrouching = true;
+	GetCharacterMovement()->MaxWalkSpeed = 300.f; // Reduce speed while crouching
+	GetCharacterMovement()->Crouch();
+}
+
+void APlayerCharacter::StopCrouching()
+{
+	bIsCrouching = false;
+	GetCharacterMovement()->MaxWalkSpeed = 600.f; // Reset to normal speed
+	GetCharacterMovement()->UnCrouch();
+}
+
 void APlayerCharacter::Look(const FInputActionValue& Value)
 {
 	// Input is a Vector2D
@@ -195,6 +211,9 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &APlayerCharacter::Jump);
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &APlayerCharacter::StopJumping);
+
+		EnhancedInputComponent->BindAction(CrouchAction, ETriggerEvent::Started, this, &APlayerCharacter::Crouch);
+		EnhancedInputComponent->BindAction(CrouchAction, ETriggerEvent::Completed, this, &APlayerCharacter::StopCrouching);
 
 
 		if (EquipmentListComponent)

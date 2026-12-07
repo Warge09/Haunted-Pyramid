@@ -4,7 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
-#include "AI/EnemyAIController.h"
 #include <Components/BoxComponent.h>
 #include "EnemyCharacter.generated.h"
 

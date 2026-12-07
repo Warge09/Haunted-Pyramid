@@ -18,7 +18,7 @@ public:
 	// Sets default values for this component's properties
 	UPlayerFearComponent();
 
-	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Fear")
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Fear", META=(ClampMin="0.0", ClampMax="100.0"))
 	float FearLevel = 0.0f;
 
 	//UPROPERTY()
@@ -40,10 +40,10 @@ public:
 	void CurrentFearLevel(float& OutFearLevel) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Fear")
-	void IncreaseFear(float Amount);
+	float IncreaseFear(float Amount);
 
 	UFUNCTION(BlueprintCallable, Category = "Fear")
-	void DecreaseFear(float Amount);
+	float DecreaseFear(float Amount);
 
 	UFUNCTION(BlueprintCallable, Category = "Fear")
 	void SetWidgetFearLevel(float NewFearLevel);

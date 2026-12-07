@@ -10,7 +10,7 @@ UEquipmentList::UEquipmentList()
 {
 	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
 	// off to improve performance if you don't need them.
-	PrimaryComponentTick.bCanEverTick = true;
+	PrimaryComponentTick.bCanEverTick = false;
 
 	// ...
 }
@@ -20,7 +20,7 @@ void UEquipmentList::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (EquipmentItems.Num() == 0) return;
+	if (EquipmentClasses.Num() == 0) return;
 	EquipmentItems.Empty();
 
 	USkeletalMeshComponent* OwnerSkeletalMesh = GetOwner()->FindComponentByClass<USkeletalMeshComponent>();
@@ -69,7 +69,6 @@ void UEquipmentList::BeginPlay()
 		SpawnedItem->SetActorTickEnabled(false);
 
 		EquipmentItems.Add(SpawnedItem);
-
 
 	}
 }
@@ -133,6 +132,8 @@ void UEquipmentList::EquipItem(int32 IndexValue)
 		UE_LOG(LogTemp, Warning, TEXT("Invalid Equipment Array Index %d"), IndexValue)
 		return;
 	}
+	
+	UE_LOG(LogTemp, Warning, TEXT("Equipment Items Num: %d"), EquipmentItems.Num());
 
 	for (int32 i = 0; i < EquipmentItems.Num(); i++)
 	{
@@ -145,17 +146,21 @@ void UEquipmentList::EquipItem(int32 IndexValue)
 
 		const bool bShouldItemBeVisible = (i == IndexValue);
 
-		if (bShouldItemBeVisible)
+		/*if (bShouldItemBeVisible)
 		{
 			if (ActiveItem->GetClass()->ImplementsInterface(UEquipmentAnimationInterface::StaticClass()))
 			{
 
 				IEquipmentAnimationInterface::Execute_PlayEquipAnimation(ActiveItem);
+				UE_LOG(LogTemp, Warning, TEXT("Playing equip animation for item: %s"), *ActiveItem->GetName());
 			}
-		}
+		}*/
 		ActiveItem->SetActorHiddenInGame(bShouldItemBeVisible);
 		ActiveItem->SetActorEnableCollision(false);
 		ActiveItem->SetActorTickEnabled(bShouldItemBeVisible);
+		
+		UE_LOG(LogTemp, Warning, TEXT("Item %s | Index %d | Selected: %s | Hidden %s"), *ActiveItem->GetName(), i, bShouldItemBeVisible ? TEXT("True") : TEXT("False"), !bShouldItemBeVisible ? TEXT("True") : TEXT("False"));
+
 	}
 }
 

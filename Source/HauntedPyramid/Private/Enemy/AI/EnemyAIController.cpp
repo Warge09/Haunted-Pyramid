@@ -9,7 +9,7 @@ AEnemyAIController::AEnemyAIController()
 {
 	BehaviorTree = CreateDefaultSubobject<UBehaviorTree>(TEXT("BehaviorTree"));
 	PerceptionComponent = CreateDefaultSubobject<UAIPerceptionComponent>(TEXT("PerceptionComponent"));
-//	BlackboardComponent = CreateDefaultSubobject<UBlackboardComponent>(TEXT("BlackboardComponent"));
+	BlackboardComponent = CreateDefaultSubobject<UBlackboardComponent>(TEXT("BlackboardComponent"));
 	SightConfig = CreateDefaultSubobject<UAISenseConfig_Sight>(TEXT("SightConfig"));
 	HearingConfig = CreateDefaultSubobject<UAISenseConfig_Hearing>(TEXT("HearingConfig"));
 }
@@ -19,36 +19,58 @@ void AEnemyAIController::BeginPlay()
 {
 	Super::BeginPlay();
 
+	if (!PerceptionComponent)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("PerceptionComponent is not valid"));
+		return;
+	}
+
+	if (!BlackboardComponent)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("BlackboardComponent is not valid"));
+		return;
+	}
+
+	if (!BehaviorTree)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("BehaviorTree is not valid"));
+		return;
+	}
+
+	
 }
 
 void AEnemyAIController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
 
-	RunBehaviorTree(BehaviorTree.Get());
+	if (!BlackboardComponent->IsValidKey(BlackboardComponent->GetKeyID(StateKeyName)))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("StateKeyName is not valid"));
+		return;
+	}
 
+	RunBehaviorTree(BehaviorTree.Get());
+	
 	SetStateAsPassive();
 
 }
 
-void AEnemyAIController::OnTargetPerceptionUpdated(TArray<AActor*> Actor, FAIStimulus Stimulus)
+void AEnemyAIController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
 {
-	for(AActor* SensedActor : Actor)
-	{
-		CanSenseActor(SensedActor, EEnemyAISense::Sight, bCanSense, Stimulus);
+	CanSenseActor(Actor, EEnemyAISense::Sight, bCanSensePlayer, Stimulus);
 
-		if(bCanSense)
+		if(bCanSensePlayer)
 		{
-			HandleSenseSight(SensedActor);
+			HandleSenseSight(Actor);
 		}
 		
-		CanSenseActor(SensedActor, EEnemyAISense::Hearing, bCanSense, Stimulus);
+		CanSenseActor(Actor, EEnemyAISense::Hearing, bCanSensePlayer, Stimulus);
 
-		if(bCanSense)
+		if(bCanSensePlayer)
 		{
 			HandleSenseHearing(Stimulus.StimulusLocation);
 		}
-	}
 }
 
 void AEnemyAIController::SetStateAsPassive()
@@ -72,7 +94,7 @@ void AEnemyAIController::CanSenseActor(AActor* Actor, EEnemyAISense Sense, bool 
 {
 	FActorPerceptionBlueprintInfo info;
 
-	 EnemyPerceptionComponent->GetActorsPerception(Actor, info);
+	 PerceptionComponent->GetActorsPerception(Actor, info);
 
 	 for(FAIStimulus lastsensedstimuli : info.LastSensedStimuli)
 	 {
@@ -91,38 +113,40 @@ void AEnemyAIController::CanSenseActor(AActor* Actor, EEnemyAISense Sense, bool 
 	 }
 }
 
+EEnemyAIState AEnemyAIController::GetCurrentState()
+{
+	if (!BlackboardComponent)
+	{
+		return EEnemyAIState::Passive;
+	}
+
+	return static_cast<EEnemyAIState>(BlackboardComponent->GetValueAsEnum(StateKeyName));
+}
+
 void AEnemyAIController::HandleSenseSight(AActor* Actor)
 {
-	GetCurrentState(AIstate);
-
-	switch (AIstate)
+	switch (GetCurrentState())
 	{
 		case EEnemyAIState::Passive:
 		case EEnemyAIState::Investigating:
 			if (Actor == UGameplayStatics::GetPlayerCharacter(this, 0))
 			{
 				SetStateAsAttacking(Actor);
+				break;
 			}
 	}
 }
 
 void AEnemyAIController::HandleSenseHearing(FVector NoiseLocation)
 {
-	GetCurrentState(AIstate);
-
-	switch (AIstate)
+	switch (GetCurrentState())
 	{
 	case EEnemyAIState::Passive:
 	case EEnemyAIState::Investigating:
 		SetStateAsInvestigating(NoiseLocation);
+		break;
 	}
 }
-
-void AEnemyAIController::GetCurrentState(EEnemyAIState& CurrentState)
-{
-	BlackboardComponent->GetValueAsEnum(StateKeyName);
-}
-
 
 void AEnemyAIController::OnUnPossess()
 {

@@ -54,6 +54,9 @@ protected:
 	TObjectPtr<UInputAction> JumpAction;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	TObjectPtr<UInputAction> CrouchAction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TObjectPtr<UInputAction> FlashlightToggleAction;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
@@ -90,10 +93,14 @@ private:
 	UFUNCTION()
 	void OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 
+	bool bIsCrouching = false;
+
 public:
 
 	// Input functions
 	void Move(const FInputActionValue& Value);
+	void Crouch(const FInputActionValue& Value);
+	void StopCrouching();
 	void Look(const FInputActionValue& Value);
 	void Sprint(const FInputActionValue& Value);
 	void StopSprinting();

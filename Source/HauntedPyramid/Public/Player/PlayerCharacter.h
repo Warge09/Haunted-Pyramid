@@ -99,7 +99,7 @@ public:
 
 	// Input functions
 	void Move(const FInputActionValue& Value);
-	void Crouch(const FInputActionValue& Value);
+	void PerformCrouch(const FInputActionValue& Value);
 	void StopCrouching();
 	void Look(const FInputActionValue& Value);
 	void Sprint(const FInputActionValue& Value);

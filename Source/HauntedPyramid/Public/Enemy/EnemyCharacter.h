@@ -26,7 +26,7 @@ protected:
 	UPROPERTY()
 	UBoxComponent* Box;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats", meta = (ClampMin = "0.0", ClampMax = "100.0"))
 	float Health;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
